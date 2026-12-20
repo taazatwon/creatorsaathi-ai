@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>क्रिएटर साथी AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7fb;color:#14182e;font:17px/1.7 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 20px 56px}
+.brand{font-size:1.3rem;font-weight:700;color:#2a45d6;margin:0 0 24px}
+h1{font-size:1.9rem;line-height:1.3;margin:0 0 8px}
+.sub{color:#555c7a;margin:0 0 24px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 260px;min-width:0;padding:14px;font:inherit;border:2px solid #d8dcee;border-radius:8px}
+button{font:inherit;font-weight:700;padding:14px 22px;border:0;border-radius:8px;background:#2a45d6;color:#fff}
+button.alt{background:#fff;color:#2a45d6;border:2px solid #2a45d6}
+button:disabled{opacity:.6}
+#msg{margin:16px 0 0;min-height:1.7em}
+#msg.err{color:#b3261e}
+#out{display:none;margin-top:20px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.bar h2{font-size:1.15rem;margin:0}
+#txt{background:#fff;border:1px solid #d8dcee;border-radius:8px;padding:16px;max-height:55vh;overflow:auto;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+<p class="brand">क्रिएटर साथी AI</p>
+<h1>YouTube वीडियो का टेक्स्ट निकालिए</h1>
+<p class="sub">वीडियो का लिंक डालिए। उसमें बोले गए शब्द टेक्स्ट में मिल जाएँगे।</p>
+<div class="row">
+<input id="url" type="url" placeholder="https://www.youtube.com/watch?v=...">
+<button id="go">ट्रांसक्रिप्ट निकालें</button>
+</div>
+<p id="msg"></p>
+<section id="out">
+<div class="bar"><h2>ट्रांसक्रिप्ट</h2><button class="alt" id="copy">कॉपी करें</button></div>
+<div id="txt"></div>
+</section>
+</main>
+<script>
+var url=document.getElementById("url"),go=document.getElementById("go"),msg=document.getElementById("msg"),
+out=document.getElementById("out"),txt=document.getElementById("txt"),copy=document.getElementById("copy");
+function vid(s){var m=s.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:null}
+function say(t,e){msg.textContent=t;msg.className=e?"err":""}
+go.onclick=function(){
+  var id=vid(url.value.trim());
+  out.style.display="none";
+  if(!id){say("यह YouTube का सही लिंक नहीं है। पूरा लिंक पेस्ट कीजिए।",true);return}
+  say("ट्रांसक्रिप्ट निकाल रहे हैं…");go.disabled=true;
+  fetch("/api/transcript?v="+id).then(function(r){if(!r.ok)throw new Error();return r.json()}).then(function(d){
+    txt.textContent=d.text;out.style.display="block";say("");
+  }).catch(function(){
+    say("इस वीडियो का ट्रांसक्रिप्ट नहीं मिला। हो सकता है इसमें कैप्शन न हों।",true);
+  }).then(function(){go.disabled=false});
+};
+url.addEventListener("keydown",function(e){if(e.key==="Enter")go.click()});
+copy.onclick=function(){
+  navigator.clipboard.writeText(txt.textContent).then(function(){copy.textContent="कॉपी हो गया"});
+  setTimeout(function(){copy.textContent="कॉपी करें"},1800);
+};
+</script>
+</body>
+</html>
