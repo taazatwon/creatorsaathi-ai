@@ -16,6 +16,6 @@ module.exports = async (req, res) => {
       .replace(/&amp;/g, "&");
     res.status(200).json({ text });
   } catch (e) {
-    res.status(500).json({ error: "no transcript" });
+    res.status(500).json({ error: String((e && e.message) || e) });
   }
 };
